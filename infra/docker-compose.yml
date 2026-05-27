@@ -24,7 +24,7 @@ services:
     container_name: nebula-postgres
     restart: *restart
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - '${POSTGRES_PORT:-5432}:5432'
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-nebula}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nebula}
@@ -33,7 +33,7 @@ services:
     volumes:
       - ./data/postgres:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nebula} -d ${POSTGRES_DB:-nebula}"]
+      test: ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-nebula} -d ${POSTGRES_DB:-nebula}']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -43,19 +43,19 @@ services:
     container_name: nebula-redis
     restart: *restart
     ports:
-      - "${REDIS_PORT:-6379}:6379"
+      - '${REDIS_PORT:-6379}:6379'
     command:
       - redis-server
       - --appendonly
-      - "yes"
+      - 'yes'
       - --maxmemory
-      - "512mb"
+      - '512mb'
       - --maxmemory-policy
       - allkeys-lru
     volumes:
       - ./data/redis:/data
     healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
+      test: ['CMD', 'redis-cli', 'ping']
       interval: 10s
       timeout: 5s
       retries: 5
@@ -65,17 +65,17 @@ services:
     container_name: nebula-meili
     restart: *restart
     ports:
-      - "${MEILI_PORT:-7700}:7700"
+      - '${MEILI_PORT:-7700}:7700'
     environment:
       MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-change-me-dev-master-key}
       MEILI_ENV: ${MEILI_ENV:-development}
-      MEILI_NO_ANALYTICS: "true"
+      MEILI_NO_ANALYTICS: 'true'
     volumes:
       - ./data/meili:/meili_data
     healthcheck:
       test:
         - CMD-SHELL
-        - "wget -qO- http://localhost:7700/health | grep -q available"
+        - 'wget -qO- http://localhost:7700/health | grep -q available'
       interval: 10s
       timeout: 5s
       retries: 5
@@ -84,10 +84,10 @@ services:
     image: caddy:2-alpine
     container_name: nebula-caddy
     restart: *restart
-    profiles: ["prod"]
+    profiles: ['prod']
     ports:
-      - "80:80"
-      - "443:443"
+      - '80:80'
+      - '443:443'
     volumes:
       - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - ./data/caddy/data:/data

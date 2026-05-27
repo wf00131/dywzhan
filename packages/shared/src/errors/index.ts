@@ -6,7 +6,10 @@
  */
 
 export class NebulaError extends Error {
-  constructor(message: string, public readonly code: string = 'NEBULA_ERR') {
+  constructor(
+    message: string,
+    public readonly code: string = 'NEBULA_ERR',
+  ) {
     super(message);
     this.name = 'NebulaError';
   }

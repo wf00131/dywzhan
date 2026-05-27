@@ -10,13 +10,13 @@
 
 ## 文档矩阵
 
-| 文件 | 内容 |
-|------|------|
-| [docs/PROJECT_ANCHOR.md](docs/PROJECT_ANCHOR.md) | 北极星锚点（防上下文漂移） |
-| [docs/01-frontend-design.md](docs/01-frontend-design.md) | 前端设计稿（tokens / 字体 / wireframe / 组件清单） |
-| [docs/02-brainstorm-workbook.md](docs/02-brainstorm-workbook.md) | 头脑风暴工作簿（9 步流程留痕） |
-| [docs/03-spec.md](docs/03-spec.md) | 设计规格书（14 章） |
-| [docs/07-implementation-plan.md](docs/07-implementation-plan.md) | 实施计划（P1-P15 + 6 批次依赖） |
+| 文件                                                             | 内容                                               |
+| ---------------------------------------------------------------- | -------------------------------------------------- |
+| [docs/PROJECT_ANCHOR.md](docs/PROJECT_ANCHOR.md)                 | 北极星锚点（防上下文漂移）                         |
+| [docs/01-frontend-design.md](docs/01-frontend-design.md)         | 前端设计稿（tokens / 字体 / wireframe / 组件清单） |
+| [docs/02-brainstorm-workbook.md](docs/02-brainstorm-workbook.md) | 头脑风暴工作簿（9 步流程留痕）                     |
+| [docs/03-spec.md](docs/03-spec.md)                               | 设计规格书（14 章）                                |
+| [docs/07-implementation-plan.md](docs/07-implementation-plan.md) | 实施计划（P1-P15 + 6 批次依赖）                    |
 
 工作纪律：写代码前先重读锚点 + spec 对应章节，详见 [docs/README.md](docs/README.md)。
 
@@ -50,11 +50,11 @@ nebula-cinema/
 
 ## 前置依赖
 
-| 工具 | 版本 |
-|------|------|
-| Node.js | 20.11+（见 [.nvmrc](.nvmrc)） |
-| pnpm | 9.12.3+ |
-| Docker | 24+（用于本地 VPS 依赖） |
+| 工具             | 版本                          |
+| ---------------- | ----------------------------- |
+| Node.js          | 20.11+（见 [.nvmrc](.nvmrc)） |
+| pnpm             | 9.12.3+                       |
+| Docker           | 24+（用于本地 VPS 依赖）      |
 | Wrangler（可选） | 3.78+（仅 P7 部署 CF Worker） |
 
 ```bash
@@ -88,16 +88,16 @@ pnpm infra:down
 
 ## 常用脚本
 
-| 命令 | 说明 |
-|------|------|
-| `pnpm dev` | turbo 并行启动所有 app dev 模式 |
-| `pnpm build` | 全仓库构建 |
-| `pnpm typecheck` | 类型检查 |
-| `pnpm lint` | ESLint |
-| `pnpm format` | Prettier 格式化 |
-| `pnpm test` | 全仓单测 |
-| `pnpm infra:up` | 起本地 VPS 依赖 |
-| `pnpm infra:down` | 关本地 VPS 依赖 |
+| 命令              | 说明                            |
+| ----------------- | ------------------------------- |
+| `pnpm dev`        | turbo 并行启动所有 app dev 模式 |
+| `pnpm build`      | 全仓库构建                      |
+| `pnpm typecheck`  | 类型检查                        |
+| `pnpm lint`       | ESLint                          |
+| `pnpm format`     | Prettier 格式化                 |
+| `pnpm test`       | 全仓单测                        |
+| `pnpm infra:up`   | 起本地 VPS 依赖                 |
+| `pnpm infra:down` | 关本地 VPS 依赖                 |
 
 子 app/包的脚本经 `--filter`：
 
