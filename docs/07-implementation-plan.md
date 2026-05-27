@@ -562,9 +562,9 @@ status: READY
 | P2 | seed 脚本 | ✅ | claude | 2026-05-27 | 幂等：27 perm + 5 role + 48 role-perm + 5 plan + 12 cat + 12 region + 6 ad-slot + 15 setting + 20 tag + 10 filter + admin user + 5 demo vods |
 | P3 | shared/contracts | ✅ | claude | 2026-05-27 | api/* 10 个 Zod schema 文件（auth/vod/play/community/me/billing/realtime/ad/admin/common）+ repository contracts |
 | P3 | shared/errors / utils | ✅ | claude | 2026-05-27 | errors 类层级 + 60+ ERROR_CODES + utils（fingerprint/hmac/slug/time）；112 单测全过 |
-| P4 | NextAuth + Magic Code | ⏳ | — | — | — |
-| P4 | RBAC 中间件 | ⏳ | — | — | — |
-| P4 | 后台菜单守卫 | ⏳ | — | — | — |
+| P4 | NextAuth + Magic Code | ✅ | claude | 2026-05-27 | NextAuth v5 + PrismaAdapter + Credentials provider 包装 MagicCodeService（6 位码 + 5min TTL + 1/min 限频 + 5 次锁定）+ ConsoleEmailSender dev fallback |
+| P4 | RBAC 中间件 | ✅ | claude | 2026-05-27 | rbac.ts (requireSession/requirePermission/hasPermission/isAdminRole) + apps/web/src/server/rbac-guard.ts (requireAdmin + handleApi) |
+| P4 | 后台菜单守卫 | ✅ | claude | 2026-05-27 | admin/layout.tsx auth + isAdminRole 守卫，未登录跳 /login?next=...；/login + LoginForm 两步式 magic-code UI；audit.ts 服务端 AuditLog 写入；P5 的 3 个 admin API 全部接入 RBAC + AuditLog |
 | P5 | 05-collector-integration.md | ⏳ | — | — | — |
 | P5 | JsonV10Adapter | ⏳ | — | — | — |
 | P5 | BullMQ 三队列 | ⏳ | — | — | — |

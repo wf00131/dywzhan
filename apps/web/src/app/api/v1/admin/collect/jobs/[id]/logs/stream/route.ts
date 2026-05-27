@@ -3,13 +3,16 @@
  *
  * GET /api/v1/admin/collect/jobs/[id]/logs/stream
  *
+ * Spec: docs/05-collector-integration.md §6.3 + docs/03-spec.md §4.2.
+ *
  * Subscribes to Redis channel `collect:logs:<jobId>` and forwards each event
  * to the connected admin browser. The browser's EventSource auto-reconnects;
  * if the worker process crashes the channel just goes silent until restart.
  *
- * Spec: docs/05-collector-integration.md §6.3.
- * RBAC: requires `collect:read` (P4).
+ * RBAC: requires `collect:read`.
+ * Read-only stream — no AuditLog row.
  */
+import { auth, hasPermission } from '@nebula/auth';
 import { prisma } from '@nebula/db';
 
 import { getSubscriber, logChannel } from '@/server/queue';
@@ -20,6 +23,21 @@ export async function GET(
   _req: Request,
   { params }: { params: { id: string } },
 ): Promise<Response> {
+  // SSE responses are streams — `handleApi` is unsuitable. Inline the gate.
+  const session = await auth();
+  if (!session?.user) {
+    return new Response(JSON.stringify({ error: { code: 'AUTH.REQUIRED' } }), {
+      status: 401,
+      headers: { 'content-type': 'application/json' },
+    });
+  }
+  if (!hasPermission(session, 'collect:read')) {
+    return new Response(JSON.stringify({ error: { code: 'PERMISSION.DENIED' } }), {
+      status: 403,
+      headers: { 'content-type': 'application/json' },
+    });
+  }
+
   const jobId = params.id;
 
   // Validate that the job exists before opening the long-lived stream.

@@ -5,18 +5,23 @@
  *
  * Body: { type, hours?, sourceTypeId? }
  *
+ * Spec: docs/05-collector-integration.md §0.2 + docs/03-spec.md §4.2.
+ *
  * Creates a `CollectJob` row + enqueues a BullMQ job; returns `{ jobId }`
  * immediately (the BFF must NEVER block on long-running collection — that's
  * what the VPS workers are for).
  *
- * Spec: docs/05-collector-integration.md §0.2.
- * RBAC: requires `collect:run` (P4).
+ * RBAC: requires `collect:run`.
+ * AuditLog: action=`collect.run`, target=collectorId, detail={type, hours, sourceTypeId, jobId}.
  */
 import { collectorRepository, prisma } from '@nebula/db';
 import { adminRunCollectorRequestSchema } from '@nebula/shared/contracts';
+import { ConflictError, NotFoundError, ValidationError } from '@nebula/shared/errors';
 import { NextResponse } from 'next/server';
 
+import { audit } from '@/server/audit';
 import { getCollectQueue, type CollectJobData } from '@/server/queue';
+import { handleApi, requireAdmin } from '@/server/rbac-guard';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,53 +29,67 @@ export async function POST(
   req: Request,
   { params }: { params: { id: string } },
 ): Promise<NextResponse> {
-  const collector = await collectorRepository.byId(params.id);
-  if (!collector) {
-    return NextResponse.json({ error: { code: 'COLLECTOR.NOT_FOUND' } }, { status: 404 });
-  }
-  if (!collector.enabled) {
-    return NextResponse.json({ error: { code: 'COLLECTOR.DISABLED' } }, { status: 409 });
-  }
+  return handleApi(async () => {
+    const ctx = await requireAdmin(req, 'collect:run');
 
-  let body: unknown;
-  try {
-    body = await req.json();
-  } catch {
-    return NextResponse.json({ error: { code: 'SYSTEM.VALIDATION_FAILED' } }, { status: 400 });
-  }
+    const collector = await collectorRepository.byId(params.id);
+    if (!collector) {
+      throw new NotFoundError(`collector ${params.id} not found`);
+    }
+    if (!collector.enabled) {
+      throw new ConflictError('collector is disabled');
+    }
 
-  const parsed = adminRunCollectorRequestSchema.safeParse(body);
-  if (!parsed.success) {
-    return NextResponse.json(
-      { error: { code: 'SYSTEM.VALIDATION_FAILED', detail: parsed.error.flatten() } },
-      { status: 400 },
-    );
-  }
-  const { type, hours, sourceTypeId } = parsed.data;
+    let body: unknown;
+    try {
+      body = await req.json();
+    } catch {
+      throw new ValidationError('expected JSON body');
+    }
 
-  const param: CollectJobData['param'] = {};
-  if (hours !== undefined) param.hours = hours;
-  if (sourceTypeId !== undefined) param.sourceTypeId = sourceTypeId;
+    const parsed = adminRunCollectorRequestSchema.safeParse(body);
+    if (!parsed.success) {
+      throw new ValidationError('invalid run params', {
+        meta: { detail: parsed.error.flatten() },
+      });
+    }
+    const { type, hours, sourceTypeId } = parsed.data;
 
-  const hasParam = Object.keys(param).length > 0;
+    const param: CollectJobData['param'] = {};
+    if (hours !== undefined) param.hours = hours;
+    if (sourceTypeId !== undefined) param.sourceTypeId = sourceTypeId;
+    const hasParam = Object.keys(param).length > 0;
 
-  const job = await prisma.collectJob.create({
-    data: {
+    const job = await prisma.collectJob.create({
+      data: {
+        collectorId: collector.id,
+        type,
+        status: 'PENDING',
+        ...(hasParam && { param: param as object }),
+      },
+    });
+
+    const data: CollectJobData = {
+      jobId: job.id,
       collectorId: collector.id,
       type,
-      status: 'PENDING',
-      ...(hasParam && { param: param as object }),
-    },
+      ...(hasParam && { param }),
+    };
+
+    await getCollectQueue().add(type.toLowerCase(), data);
+
+    await audit(ctx, {
+      action: 'collect.run',
+      target: collector.id,
+      detail: {
+        type,
+        ...(hours !== undefined && { hours }),
+        ...(sourceTypeId !== undefined && { sourceTypeId }),
+        jobId: job.id,
+        collectorName: collector.name,
+      },
+    });
+
+    return NextResponse.json({ jobId: job.id });
   });
-
-  const data: CollectJobData = {
-    jobId: job.id,
-    collectorId: collector.id,
-    type,
-    ...(hasParam && { param }),
-  };
-
-  await getCollectQueue().add(type.toLowerCase(), data);
-
-  return NextResponse.json({ jobId: job.id });
 }

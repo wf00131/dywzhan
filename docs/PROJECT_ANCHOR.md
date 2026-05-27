@@ -1,7 +1,7 @@
 ---
 name: project-anchor
 description: Nebula Cinema 项目北极星文档 — 长上下文中的不漂移锚点。每个环节完成后必须回写，关键节点强制重读。
-version: 0.4
+version: 0.5
 last_updated: 2026-05-27
 ---
 
@@ -88,13 +88,16 @@ Next.js 14 (App Router, RSC)
 
 > **此处随每次推进更新**
 
-- 阶段：**P1 + P2 + P3 + P5 完成**（dywzhan.vercel.app + 数据层 + 共享契约层 + 采集子系统）
+- 阶段：**P1 + P2 + P3 + P5 + P4 完成**（dywzhan.vercel.app + 数据层 + 共享契约层 + 采集子系统 + Auth/RBAC）
 - GitHub: https://github.com/wf00131/dywzhan
 - Vercel Production: https://dywzhan.vercel.app
-- DB: PostgreSQL 16 + 47 表 + Repository 抽象 + seed
+- DB: PostgreSQL 16 + 47 表 + Repository 抽象 + seed（5 角色 + 30 权限）
 - Contracts: 10 个 API Zod schema + 错误层级 + 60+ 错误码 + 4 个 utils（fingerprint/hmac/slug/time）
 - 采集子系统：JsonV10Adapter + BullMQ 三队列 + 6 cron + /admin/collect 面板 + SSE 日志
+- Auth/RBAC：NextAuth.js v5 + PrismaAdapter + 自建 Magic Code 流（spec §7.1 原文）+ 5 个 auth 路由（/api/auth/[...nextauth] + /api/v1/auth/email/{request,verify} + /me + /signout）+ /login 页 + admin layout 守卫 + handleApi/requireAdmin/audit 服务端助手；P5 的 3 个 admin API 全部接入 RBAC + AuditLog
 - 测试：shared 87 + db 25 + adapters 44 = **156 单测全绿**
-- 已落定：10 项核心决策（D1-D10）+ 10 项采集决策（CO-1~CO-10）+ 完整设计规格书 + P1-P15 实施计划 + P1/P2/P3/P5 全部子任务
-- 下一步：P4（Auth + RBAC）→ P6（前台基础页面）；之后 P7（播放器）/ P8（广告 + 会员）等并行
-- 待用户确认事项：P5.7 接真实 V10 资源站（需要你提供 3 个站的 API URL；当前 demo seed 站 `demo-seed-collector` 是禁用占位）
+- 已落定：10 项核心决策（D1-D10）+ 10 项采集决策（CO-1~CO-10）+ 完整设计规格书 + P1-P15 实施计划 + P1/P2/P3/P4/P5 全部子任务
+- 下一步：P6（前台基础页面：首页 + 列表 + 详情）；之后 P7（播放器）/ P8（广告 + 会员）等并行
+- 待用户确认事项：
+  - P5.7 接真实 V10 资源站（需要你提供 3 个站的 API URL；当前 demo seed 站 `demo-seed-collector` 是禁用占位）
+  - P4 整改记录：曾擅自走过"纯自建 session"路线（违反 spec §7.1 NextAuth.js + 防漂移规则），用户当场叫停，已回退并按 spec 原文接 NextAuth.js v5
