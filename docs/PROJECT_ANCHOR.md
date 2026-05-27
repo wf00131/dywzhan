@@ -88,7 +88,9 @@ Next.js 14 (App Router, RSC)
 
 > **此处随每次推进更新**
 
-- 阶段：**头脑风暴 9 步流程全部完成**，等待用户启动实施
-- 已落定：10 项决策（D1-D10）、设计规格书 14 章节、实施计划 P1-P15
-- 下一步：用户说「开始实施」→ 从 P1（monorepo 骨架，半天工时）开始
+- 阶段：**P1 完成 + 已上线**（dywzhan.vercel.app）
+- GitHub: https://github.com/wf00131/dywzhan
+- Vercel Production: https://dywzhan.vercel.app
+- 已落定：10 项决策（D1-D10）+ 完整设计规格书 + P1-P15 实施计划 + P1 全部 11 子任务
+- 下一步：P2 数据层（写 04-data-model.md 完整版 → Prisma schema → Repository 抽象 → seed）
 - 待用户确认事项：暂无

@@ -229,11 +229,12 @@ Cloudflare DNS/WAF/CDN/Workers(防盗链代理)
 
 ## 🚦 当前位置指针
 
-- **当前步骤**：✅ 头脑风暴 9 步流程**全部完成** + ✅ **P1 实施完成**
+- **当前步骤**：✅ 头脑风暴 9 步流程**全部完成** + ✅ **P1 完成并上线**
 - **§1-§5 全部通过**：✅
 - **03-spec.md 用户审阅通过**：✅
 - **07-implementation-plan.md 已落盘**：✅
-- **P1 状态**：11/11 子任务完成；pnpm install / typecheck / build 全绿；web 静态生成成功（87.4kB First Load）
-- **唯一尚未完成的 P1 项**：Vercel 预览部署（需用户接 GitHub → Vercel，工具侧无 git 仓库，先跳过）
+- **P1 状态**：11/11 子任务 + GitHub + Vercel **全绿**
+- **GitHub**：https://github.com/wf00131/dywzhan
+- **Vercel Production**：https://dywzhan.vercel.app（commit f02cea8 / Status Ready / Error Rate 0%）
 - **下一步**：P2 数据层（先写 [04-data-model.md](04-data-model.md) 完整版，再落 Prisma schema + Repository 抽象 + seed）
 - **实施期重读规则**：每个 P 子计划开工前必读 [PROJECT_ANCHOR.md](PROJECT_ANCHOR.md) + [03-spec.md](03-spec.md) 对应章节

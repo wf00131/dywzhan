@@ -548,7 +548,7 @@ status: READY
 |------|------|------|------|---------|------|
 | P1 | monorepo 骨架 | ✅ | claude | 2026-05-27 | pnpm 9.12.3 + turbo 2.9.14 + Node 20.11+ |
 | P1 | docker compose 起本地依赖 | ✅ | claude | 2026-05-27 | postgres 16 + redis 7 + meilisearch v1.10 + caddy(prod profile) |
-| P1 | Vercel 预览部署 | ⏳ | — | — | 待用户接 GitHub → Vercel |
+| P1 | Vercel 预览部署 | ✅ | wf00131 | 2026-05-27 | https://dywzhan.vercel.app · Status Ready · Error Rate 0% · Edge cached on push to main |
 | P1 | CI workflow | ✅ | claude | 2026-05-27 | lint + typecheck + build + format-check |
 | P1 | 共享 config 包 | ✅ | claude | 2026-05-27 | tsconfig × 4 + eslint × 3 + tailwind preset |
 | P1 | apps × 4 骨架 | ✅ | claude | 2026-05-27 | web (Next.js 14) + collector + realtime + scheduler |
