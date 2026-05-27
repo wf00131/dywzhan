@@ -9,7 +9,8 @@ import { Queue } from 'bullmq';
 
 import { redis } from './redis.js';
 
-export const COLLECT_QUEUE = 'queue:collect';
+// Must match apps/collector/src/queues.ts — BullMQ 5.x rejects `:` in names.
+export const COLLECT_QUEUE = 'queue-collect';
 
 export interface CollectJobData {
   jobId: string;

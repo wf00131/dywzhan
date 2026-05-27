@@ -565,11 +565,12 @@ status: READY
 | P4 | NextAuth + Magic Code | ✅ | claude | 2026-05-27 | NextAuth v5 + PrismaAdapter + Credentials provider 包装 MagicCodeService（6 位码 + 5min TTL + 1/min 限频 + 5 次锁定）+ ConsoleEmailSender dev fallback |
 | P4 | RBAC 中间件 | ✅ | claude | 2026-05-27 | rbac.ts (requireSession/requirePermission/hasPermission/isAdminRole) + apps/web/src/server/rbac-guard.ts (requireAdmin + handleApi) |
 | P4 | 后台菜单守卫 | ✅ | claude | 2026-05-27 | admin/layout.tsx auth + isAdminRole 守卫，未登录跳 /login?next=...；/login + LoginForm 两步式 magic-code UI；audit.ts 服务端 AuditLog 写入；P5 的 3 个 admin API 全部接入 RBAC + AuditLog |
-| P5 | 05-collector-integration.md | ⏳ | — | — | — |
-| P5 | JsonV10Adapter | ⏳ | — | — | — |
-| P5 | BullMQ 三队列 | ⏳ | — | — | — |
-| P5 | scheduler cron | ⏳ | — | — | — |
-| P5 | 后台采集面板 | ⏳ | — | — | — |
+| P5 | 05-collector-integration.md | ✅ | claude | 2026-05-27 | 955 行 / 13 章节，含 V10 协议规约 + SourceAdapter 接口 + processItem 伪码 + 10 项决策 |
+| P5 | JsonV10Adapter | ✅ | claude | 2026-05-27 | parse / mapVod / fetchList / fetchCategories / healthCheck；44 单测全过 |
+| P5 | BullMQ 三队列 | ✅ | claude | 2026-05-27 | apps/collector：collect / merge / thumbnail，processItem 含 fingerprint 去重 + 单 collector Redis 锁 + 断点续采 |
+| P5 | scheduler cron | ✅ | claude | 2026-05-27 | 6 cron（1h/6h 增量 + 周全采 + 10min 健康 + 每日热度衰减 + 每日日志清理）+ 自动冷却（successRate<0.3） |
+| P5 | 后台采集面板 | ✅ | claude | 2026-05-27 | /admin/collect + 3 API + SSE 日志流；状态徽章 + 队列 stats + 一键触发；P4 接入后全部带 RBAC + AuditLog |
+| P5.7 | 接真实 V10 站 + 全采验证 | ✅ | claude | 2026-05-27 | 红牛资源 hnm3u8 直链 collector（id=hongniu-hnm3u8）已入库 + 1h INCREMENTAL 通过（10 vod / 168 ep / 0 fail）+ 24h INCREMENTAL 通过（170 fetched / 160 inserted / 10 attached fingerprint 去重 / 0 fail / 9 pages）；总计 175 Vod / 5018 episodes / 全部 needParse=false 直链 m3u8 |
 | P6 | layout + SpaceBackground | ⏳ | — | — | — |
 | P6 | 共享 UI 组件 | ⏳ | — | — | — |
 | P6 | 首页 / 列表 / 详情 | ⏳ | — | — | — |

@@ -3,16 +3,18 @@
  *
  * Spec: docs/05-collector-integration.md §4.
  *
- * Naming convention: `queue:<purpose>`. The colon prefix matches the rest of
- * Nebula's Redis key conventions (lock:*, parser:health:*, ...).
+ * Naming convention: `queue-<purpose>`. BullMQ 5.x rejects `:` in queue names
+ * (it's reserved for Redis sub-key delimiters in the BullMQ key schema), so
+ * we use `-`. Other Redis keys (lock:*, parser:health:*) keep `:` since
+ * those are not BullMQ-managed.
  */
 import { Queue, QueueEvents } from 'bullmq';
 
 import { redis } from './redis.js';
 
-export const COLLECT_QUEUE = 'queue:collect';
-export const MERGE_QUEUE = 'queue:merge';
-export const THUMBNAIL_QUEUE = 'queue:thumbnail';
+export const COLLECT_QUEUE = 'queue-collect';
+export const MERGE_QUEUE = 'queue-merge';
+export const THUMBNAIL_QUEUE = 'queue-thumbnail';
 
 export interface CollectJobData {
   jobId: string;
