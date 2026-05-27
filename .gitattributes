@@ -1,0 +1,40 @@
+# Nebula Cinema · Git attributes
+#
+# Force LF line endings for all text files in the repo. This ensures CI
+# (Linux) and contributors on different platforms see identical content.
+# See: https://git-scm.com/docs/gitattributes
+
+* text=auto eol=lf
+
+# Source code
+*.ts text eol=lf
+*.tsx text eol=lf
+*.js text eol=lf
+*.jsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.json text eol=lf
+*.yaml text eol=lf
+*.yml text eol=lf
+*.md text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.toml text eol=lf
+*.sh text eol=lf
+Caddyfile text eol=lf
+
+# Lockfiles must not be touched
+pnpm-lock.yaml -diff
+
+# Binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.avif binary
+*.woff binary
+*.woff2 binary
+*.pdf binary
+*.zip binary

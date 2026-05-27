@@ -1,0 +1,26 @@
+{
+  "name": "@nebula/collector",
+  "version": "0.1.0",
+  "private": true,
+  "description": "VPS BullMQ worker: 全量 / 增量 / 合并 / 缩略图采集任务消费者.",
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/index.js",
+    "lint": "eslint . --ext .ts",
+    "typecheck": "tsc --noEmit",
+    "clean": "rm -rf dist .turbo"
+  },
+  "dependencies": {
+    "@nebula/shared": "workspace:*"
+  },
+  "devDependencies": {
+    "@nebula/config": "workspace:*",
+    "@types/node": "^20.12.7",
+    "eslint": "^8.57.1",
+    "tsx": "^4.19.1",
+    "typescript": "^5.6.3"
+  }
+}

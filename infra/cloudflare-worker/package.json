@@ -1,0 +1,14 @@
+{
+  "name": "nebula-proxy-worker",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cloudflare Worker · m3u8/ts proxy with HMAC verification (P1 placeholder; real impl lands in P7).",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "deploy:prod": "wrangler deploy --env production"
+  },
+  "devDependencies": {
+    "wrangler": "^3.78.10"
+  }
+}

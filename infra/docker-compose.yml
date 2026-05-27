@@ -1,0 +1,98 @@
+# Nebula Cinema · VPS Docker Compose
+#
+# Brings up the four origin-side services that live on the VPS per
+# docs/03-spec.md §2.1 deployment topology:
+#   - postgres 16  (主库)
+#   - redis 7      (缓存 + BullMQ + Pub/Sub)
+#   - meilisearch  (全文索引)
+#   - caddy        (反代 + 自动 HTTPS, 真实部署时用)
+#
+# Local dev usage:
+#   pnpm infra:up     # docker compose -f infra/docker-compose.yml up -d
+#   pnpm infra:logs
+#   pnpm infra:down
+#
+# Data is persisted under ./data/* (gitignored). Override via .env at repo root.
+
+name: nebula-infra
+
+x-restart-policy: &restart unless-stopped
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: nebula-postgres
+    restart: *restart
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-nebula}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nebula}
+      POSTGRES_DB: ${POSTGRES_DB:-nebula}
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - ./data/postgres:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nebula} -d ${POSTGRES_DB:-nebula}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: nebula-redis
+    restart: *restart
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    command:
+      - redis-server
+      - --appendonly
+      - "yes"
+      - --maxmemory
+      - "512mb"
+      - --maxmemory-policy
+      - allkeys-lru
+    volumes:
+      - ./data/redis:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  meilisearch:
+    image: getmeili/meilisearch:v1.10
+    container_name: nebula-meili
+    restart: *restart
+    ports:
+      - "${MEILI_PORT:-7700}:7700"
+    environment:
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-change-me-dev-master-key}
+      MEILI_ENV: ${MEILI_ENV:-development}
+      MEILI_NO_ANALYTICS: "true"
+    volumes:
+      - ./data/meili:/meili_data
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - "wget -qO- http://localhost:7700/health | grep -q available"
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  caddy:
+    image: caddy:2-alpine
+    container_name: nebula-caddy
+    restart: *restart
+    profiles: ["prod"]
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./data/caddy/data:/data
+      - ./data/caddy/config:/config
+    depends_on:
+      - postgres
+      - redis
+      - meilisearch

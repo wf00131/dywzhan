@@ -1,0 +1,25 @@
+# Nebula Cinema · Cloudflare Worker config
+#
+# Real deployment lands in P7. For now this file documents the intended
+# routing and lets `wrangler dev` work locally against the placeholder.
+#
+# Production deployment (P7):
+#   wrangler deploy --env production
+
+name = "nebula-proxy"
+main = "src/index.js"
+compatibility_date = "2025-09-23"
+workers_dev = false
+
+# Bind these in `wrangler secret put` (NOT here):
+#   PROXY_HMAC_SECRET   - HMAC-SHA256 secret for token verification
+#   DEFAULT_USER_AGENT  - Fallback UA for upstream requests
+
+[env.production]
+name = "nebula-proxy"
+# routes = [
+#   { pattern = "proxy.example.com/*", custom_domain = true }
+# ]
+
+[env.development]
+name = "nebula-proxy-dev"

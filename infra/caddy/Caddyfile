@@ -1,0 +1,40 @@
+# Nebula Cinema · Caddy reverse proxy (production VPS)
+#
+# Used in `prod` profile of infra/docker-compose.yml. Caddy automatically
+# provisions Let's Encrypt certificates per virtual host.
+#
+# Topology (per docs/03-spec.md §2.1):
+#   realtime.<domain>  ─►  realtime container :3001  (WebSocket)
+#   meili.<domain>     ─►  meilisearch :7700        (private; protect with auth!)
+#   <domain>           ─►  Vercel (this Caddy NOT used; here only as fallback)
+#
+# Replace example.com with your real domain before deploying.
+{
+	email admin@example.com
+	# Comment the next line out in production to enable HTTPS
+	# auto_https off
+}
+
+# WebSocket realtime service
+realtime.example.com {
+	encode zstd gzip
+	reverse_proxy realtime:3001 {
+		header_up X-Real-IP {remote_host}
+		header_up X-Forwarded-For {remote_host}
+		header_up X-Forwarded-Proto {scheme}
+	}
+}
+
+# Meilisearch admin panel — RESTRICT THIS IN PROD (basic auth or IP allowlist)
+meili.example.com {
+	encode zstd gzip
+	# basicauth {
+	#   admin <bcrypt-hashed-password>
+	# }
+	reverse_proxy meilisearch:7700
+}
+
+# Optional: serve a static maintenance page for the apex if Vercel is down
+# example.com {
+#   respond "Nebula Cinema is undergoing maintenance" 503
+# }
