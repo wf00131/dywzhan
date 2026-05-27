@@ -1,13 +1,34 @@
 /**
  * Nebula Cinema · Scheduler entry.
  *
- * Real cron jobs land in P5 (see docs/03-spec.md §5.3 and
- * docs/07-implementation-plan.md §2 P5).
+ * Boots the cron schedules from ./jobs and waits for SIGINT/SIGTERM to drain.
  *
- * P1 skeleton — verifies the build pipeline only.
+ * Spec: docs/03-spec.md §5.3 / docs/05-collector-integration.md §5.
  */
-function main(): void {
-  console.warn('[scheduler] P1 skeleton up. Real cron jobs land in P5.');
+import { registerSchedules } from './jobs.js';
+import { logger } from './logger.js';
+import { closeQueues } from './queues.js';
+import { closeRedis } from './redis.js';
+
+async function main(): Promise<void> {
+  const handle = registerSchedules();
+
+  const shutdown = async (signal: NodeJS.Signals) => {
+    logger.info({ signal }, 'shutdown requested');
+    try {
+      handle.stop();
+      await closeQueues();
+      await closeRedis();
+    } finally {
+      process.exit(0);
+    }
+  };
+
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
-main();
+main().catch((err) => {
+  logger.error({ err: err instanceof Error ? err.message : String(err) }, 'fatal');
+  process.exit(1);
+});

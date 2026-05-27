@@ -1,8 +1,8 @@
 ---
 name: project-anchor
 description: Nebula Cinema 项目北极星文档 — 长上下文中的不漂移锚点。每个环节完成后必须回写，关键节点强制重读。
-version: 0.1
-last_updated: 2026-05-26
+version: 0.4
+last_updated: 2026-05-27
 ---
 
 # 🌌 Nebula Cinema · 项目锚点（North Star）
@@ -79,8 +79,8 @@ Next.js 14 (App Router, RSC)
 | [01-frontend-design.md](01-frontend-design.md) | 设计 | ✅ |
 | [02-brainstorm-workbook.md](02-brainstorm-workbook.md) | 头脑风暴 | ✅ 流程全完 |
 | [03-spec.md](03-spec.md) | 头脑风暴产出（设计规格书） | ✅ 用户审阅通过 |
-| 04-data-model.md | 数据建模（spec §2.2 摘要 → 完整版） | ⏳ P2 阶段产出 |
-| 05-collector-integration.md | 采集站对接方案（spec §5 摘要 → 完整版） | ⏳ P5 阶段产出 |
+| 04-data-model.md | 数据建模（spec §2.2 摘要 → 完整版） | ✅ P2 产出 |
+| [05-collector-integration.md](05-collector-integration.md) | 采集站对接方案（spec §5 摘要 → 完整版） | ✅ P5 产出 |
 | 06-player-integration.md | 播放器/解析对接方案（spec §6 摘要 → 完整版） | ⏳ P7 阶段产出 |
 | [07-implementation-plan.md](07-implementation-plan.md) | 实施计划（P1-P15 + 6 批次） | ✅ |
 
@@ -88,12 +88,13 @@ Next.js 14 (App Router, RSC)
 
 > **此处随每次推进更新**
 
-- 阶段：**P1 + P2 + P3 完成**（dywzhan.vercel.app + 数据层 + 共享契约层）
+- 阶段：**P1 + P2 + P3 + P5 完成**（dywzhan.vercel.app + 数据层 + 共享契约层 + 采集子系统）
 - GitHub: https://github.com/wf00131/dywzhan
 - Vercel Production: https://dywzhan.vercel.app
 - DB: PostgreSQL 16 + 47 表 + Repository 抽象 + seed
 - Contracts: 10 个 API Zod schema + 错误层级 + 60+ 错误码 + 4 个 utils（fingerprint/hmac/slug/time）
-- 测试：shared 87 + db 25 = 112 单测全绿
-- 已落定：10 项决策（D1-D10）+ 完整设计规格书 + P1-P15 实施计划 + P1/P2/P3 全部子任务
-- 下一步：P5 采集子系统（依赖 P2 ✅ + P3 ✅）；之后 P4（Auth）→ P6（前台基础页）
-- 待用户确认事项：暂无
+- 采集子系统：JsonV10Adapter + BullMQ 三队列 + 6 cron + /admin/collect 面板 + SSE 日志
+- 测试：shared 87 + db 25 + adapters 44 = **156 单测全绿**
+- 已落定：10 项核心决策（D1-D10）+ 10 项采集决策（CO-1~CO-10）+ 完整设计规格书 + P1-P15 实施计划 + P1/P2/P3/P5 全部子任务
+- 下一步：P4（Auth + RBAC）→ P6（前台基础页面）；之后 P7（播放器）/ P8（广告 + 会员）等并行
+- 待用户确认事项：P5.7 接真实 V10 资源站（需要你提供 3 个站的 API URL；当前 demo seed 站 `demo-seed-collector` 是禁用占位）

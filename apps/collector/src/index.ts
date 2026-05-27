@@ -1,14 +1,35 @@
 /**
  * Nebula Cinema · Collector worker entry.
  *
- * Real implementation lands in P5 (see docs/03-spec.md §5 and
- * docs/07-implementation-plan.md §2 P5).
+ * Boots the three BullMQ workers (collect / merge / thumbnail) and waits for
+ * SIGINT/SIGTERM to drain gracefully.
  *
- * For now this is a P1 skeleton — running it just logs and exits cleanly,
- * proving the build pipeline is wired up.
+ * Spec: docs/03-spec.md §5 / docs/05-collector-integration.md §4.
  */
-function main(): void {
-  console.warn('[collector] P1 skeleton up. Real BullMQ workers land in P5.');
+import { logger } from './logger.js';
+import { closeQueues } from './queues.js';
+import { closeRedis } from './redis.js';
+import { startWorkers } from './workers.js';
+
+async function main(): Promise<void> {
+  const handle = startWorkers();
+
+  const shutdown = async (signal: NodeJS.Signals) => {
+    logger.info({ signal }, 'shutdown requested');
+    try {
+      await handle.close();
+      await closeQueues();
+      await closeRedis();
+    } finally {
+      process.exit(0);
+    }
+  };
+
+  process.on('SIGINT', () => void shutdown('SIGINT'));
+  process.on('SIGTERM', () => void shutdown('SIGTERM'));
 }
 
-main();
+main().catch((err) => {
+  logger.error({ err: err instanceof Error ? err.message : String(err) }, 'fatal');
+  process.exit(1);
+});
