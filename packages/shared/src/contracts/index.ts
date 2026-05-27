@@ -1,7 +1,11 @@
 /**
  * Contracts barrel — public API of @nebula/shared/contracts.
  *
- * Currently re-exports the Repository contract family. Add API endpoint
- * contracts (request/response Zod schemas) here when P3 lands.
+ * - `./api/*`        Zod request/response schemas for HTTP endpoints
+ * - `./repository/*` Repository abstraction interfaces (data layer)
+ *
+ * Both branches are stable: contract changes follow the migration discipline
+ * in docs/04-data-model.md §12 (no removal, additive only across releases).
  */
+export * from './api/index.js';
 export * from './repository/index.js';

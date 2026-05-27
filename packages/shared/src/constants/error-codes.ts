@@ -1,0 +1,69 @@
+/**
+ * Error codes — stable string identifiers for cross-process errors.
+ *
+ * Format: `<DOMAIN>.<REASON>` (UPPER_SNAKE).
+ *
+ * - Domain prefixes match the API namespace whenever possible
+ *   (auth / billing / collect / parse / proxy / community / vod / quota / system).
+ * - Reasons are short and machine-readable. Human-friendly messages live at
+ *   the i18n layer, NOT in the code constant.
+ *
+ * Adding a new code:
+ *   1. Append below in the alphabetical position for its domain.
+ *   2. NEVER reuse an old code for a different meaning — clients may pin to it.
+ *   3. NEVER mutate an existing code's spelling — treat as public API.
+ */
+
+export const ERROR_CODES = {
+  // Auth / Sessions
+  AUTH_INVALID_CODE: 'AUTH.INVALID_CODE',
+  AUTH_CODE_EXPIRED: 'AUTH.CODE_EXPIRED',
+  AUTH_RATE_LIMITED: 'AUTH.RATE_LIMITED',
+  AUTH_REQUIRED: 'AUTH.REQUIRED',
+  AUTH_USER_BANNED: 'AUTH.USER_BANNED',
+  AUTH_USER_DELETED: 'AUTH.USER_DELETED',
+
+  // RBAC
+  PERMISSION_DENIED: 'PERMISSION.DENIED',
+
+  // Billing
+  BILLING_PLAN_NOT_FOUND: 'BILLING.PLAN_NOT_FOUND',
+  BILLING_ALREADY_SUBSCRIBED: 'BILLING.ALREADY_SUBSCRIBED',
+  BILLING_PAYMENT_FAILED: 'BILLING.PAYMENT_FAILED',
+  BILLING_WEBHOOK_INVALID: 'BILLING.WEBHOOK_INVALID',
+  BILLING_REDEEM_INVALID: 'BILLING.REDEEM_INVALID',
+  BILLING_REDEEM_USED: 'BILLING.REDEEM_USED',
+  BILLING_REDEEM_EXPIRED: 'BILLING.REDEEM_EXPIRED',
+  BILLING_REFUND_FAILED: 'BILLING.REFUND_FAILED',
+
+  // Collect
+  COLLECT_SOURCE_UNREACHABLE: 'COLLECT.SOURCE_UNREACHABLE',
+  COLLECT_SOURCE_COOLED: 'COLLECT.SOURCE_COOLED',
+  COLLECT_INVALID_RESPONSE: 'COLLECT.INVALID_RESPONSE',
+
+  // Parse / Proxy
+  PARSE_FAILED: 'PARSE.FAILED',
+  PROXY_TOKEN_INVALID: 'PROXY.TOKEN_INVALID',
+  PROXY_TOKEN_EXPIRED: 'PROXY.TOKEN_EXPIRED',
+
+  // Community
+  COMMENT_BLOCKED: 'COMMENT.BLOCKED',
+  DANMAKU_BLOCKED: 'DANMAKU.BLOCKED',
+
+  // Vod
+  VOD_NOT_FOUND: 'VOD.NOT_FOUND',
+  VOD_NOT_PUBLISHED: 'VOD.NOT_PUBLISHED',
+  VOD_FINGERPRINT_CONFLICT: 'VOD.FINGERPRINT_CONFLICT',
+
+  // Quota / VIP
+  QUOTA_DEVICE_LIMIT: 'QUOTA.DEVICE_LIMIT',
+  QUOTA_QUALITY_LIMIT: 'QUOTA.QUALITY_LIMIT',
+
+  // System
+  VALIDATION_FAILED: 'SYSTEM.VALIDATION_FAILED',
+  RATE_LIMITED: 'SYSTEM.RATE_LIMITED',
+  NOT_FOUND: 'SYSTEM.NOT_FOUND',
+  INTERNAL: 'SYSTEM.INTERNAL',
+} as const;
+
+export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES];

@@ -88,10 +88,12 @@ Next.js 14 (App Router, RSC)
 
 > **此处随每次推进更新**
 
-- 阶段：**P1 + P2 完成**（dywzhan.vercel.app + 数据层全部就绪）
+- 阶段：**P1 + P2 + P3 完成**（dywzhan.vercel.app + 数据层 + 共享契约层）
 - GitHub: https://github.com/wf00131/dywzhan
 - Vercel Production: https://dywzhan.vercel.app
-- DB: PostgreSQL 16 + 47 表 + Repository 抽象 + seed + 25 单测全过
-- 已落定：10 项决策（D1-D10）+ 完整设计规格书 + P1-P15 实施计划 + P1 全部 11 子任务 + P2 全部 9 子任务
-- 下一步：进 P3（共享契约 packages/shared/contracts）或 P4（Auth + RBAC，依赖 P2 已完成）
+- DB: PostgreSQL 16 + 47 表 + Repository 抽象 + seed
+- Contracts: 10 个 API Zod schema + 错误层级 + 60+ 错误码 + 4 个 utils（fingerprint/hmac/slug/time）
+- 测试：shared 87 + db 25 = 112 单测全绿
+- 已落定：10 项决策（D1-D10）+ 完整设计规格书 + P1-P15 实施计划 + P1/P2/P3 全部子任务
+- 下一步：P5 采集子系统（依赖 P2 ✅ + P3 ✅）；之后 P4（Auth）→ P6（前台基础页）
 - 待用户确认事项：暂无
