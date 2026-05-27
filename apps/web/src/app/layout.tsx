@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import { Exo_2, Orbitron, Share_Tech_Mono, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 
+import { Providers } from '@/components/providers';
+
 import './globals.css';
 
 /* Type-system tokens — see docs/01-frontend-design.md §三. */
@@ -48,8 +50,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   ].join(' ');
 
   return (
-    <html lang="zh-CN" className={fontVars}>
-      <body>{children}</body>
+    <html lang="zh-CN" className={fontVars} suppressHydrationWarning>
+      <body>
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }

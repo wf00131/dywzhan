@@ -33,6 +33,41 @@ export interface VodSummary {
   updatedAt: Date;
 }
 
+/** Full detail bundle — adds prose fields + taxonomy joins for /vod/[slug]. */
+export interface VodDetailRecord extends VodSummary {
+  backdrop: string | null;
+  trailer: string | null;
+  intro: string | null;
+  director: string | null;
+  cast: string | null;
+  duration: number | null;
+  language: string | null;
+  releaseDate: Date | null;
+  ratingCount: number;
+  categories: Array<{ id: string; slug: string; name: string }>;
+  tags: Array<{ id: string; slug: string; name: string }>;
+}
+
+/** VodSource enriched with collector name + counters — for /vod/[slug]/sources. */
+export interface VodSourceRecord {
+  id: string;
+  collectorId: string;
+  collectorName: string;
+  qualityTag: string | null;
+  priority: number;
+  health: number;
+  episodeCount: number;
+}
+
+/** VodEpisode trimmed for public consumption — for /vod/[slug]/episodes. */
+export interface VodEpisodeRecord {
+  id: string;
+  index: number;
+  title: string | null;
+  needParse: boolean;
+  duration: number | null;
+}
+
 export interface VodCreateInput {
   slug: string;
   title: string;
@@ -68,11 +103,17 @@ export interface VodRepository {
   // Reads
   byId(id: VodId): Promise<VodSummary | null>;
   bySlug(slug: VodSlug): Promise<VodSummary | null>;
+  /** Full detail bundle for /vod/[slug] — includes prose + taxonomy joins. */
+  detailBySlug(slug: VodSlug): Promise<VodDetailRecord | null>;
   byFingerprint(fingerprint: string): Promise<VodSummary | null>;
   list(params?: VodListParams): Promise<PaginatedResult<VodSummary>>;
   listHot(type?: VodTypeLiteral, limit?: number): Promise<VodSummary[]>;
   listLatest(type?: VodTypeLiteral, limit?: number): Promise<VodSummary[]>;
   count(params?: Omit<VodListParams, 'page' | 'pageSize'>): Promise<number>;
+  /** Active sources for a vod, sorted by priority desc / health desc. */
+  sourcesByVodId(vodId: VodId): Promise<VodSourceRecord[]>;
+  /** Episodes under one source, sorted by index asc. */
+  episodesBySourceId(sourceId: string): Promise<VodEpisodeRecord[]>;
 
   // Writes
   create(input: VodCreateInput): Promise<VodSummary>;

@@ -11,11 +11,14 @@
 import type {
   PaginatedResult,
   VodCreateInput,
+  VodDetailRecord,
+  VodEpisodeRecord,
   VodId,
   VodListParams,
   VodRepository,
   VodSlug,
   VodSortField,
+  VodSourceRecord,
   VodSummary,
   VodTypeLiteral,
   VodUpdateInput,
@@ -96,6 +99,46 @@ export class PrismaVodRepository implements VodRepository {
       select: SUMMARY_SELECT,
     });
     return row ? toSummary(row) : null;
+  }
+
+  async detailBySlug(slug: VodSlug): Promise<VodDetailRecord | null> {
+    // Pulls everything the detail page needs in one round-trip: prose fields +
+    // M:N category / tag joins. Soft-deleted vods are invisible to the public.
+    const row = await this.db.vod.findFirst({
+      where: { slug, deletedAt: null, isPublished: true },
+      include: {
+        categories: { include: { category: { select: { id: true, slug: true, name: true } } } },
+        tags: { include: { tag: { select: { id: true, slug: true, name: true } } } },
+      },
+    });
+    if (!row) return null;
+    return {
+      id: row.id,
+      slug: row.slug,
+      title: row.title,
+      titleAlt: row.titleAlt,
+      year: row.year,
+      region: row.region,
+      rating: row.rating,
+      type: row.type,
+      status: row.status,
+      poster: row.poster,
+      hot: row.hot,
+      isPublished: row.isPublished,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+      backdrop: row.backdrop,
+      trailer: row.trailer,
+      intro: row.intro,
+      director: row.director,
+      cast: row.cast,
+      duration: row.duration,
+      language: row.language,
+      releaseDate: row.releaseDate,
+      ratingCount: row.ratingCount,
+      categories: row.categories.map((vc) => vc.category),
+      tags: row.tags.map((vt) => vt.tag),
+    };
   }
 
   async byFingerprint(fingerprint: string): Promise<VodSummary | null> {
@@ -187,6 +230,43 @@ export class PrismaVodRepository implements VodRepository {
 
   async bumpHot(id: VodId, delta: number): Promise<void> {
     await this.db.vod.update({ where: { id }, data: { hot: { increment: delta } } });
+  }
+
+  async sourcesByVodId(vodId: VodId): Promise<VodSourceRecord[]> {
+    // priority desc (admin-pinned lines first), then health desc (best-working
+    // line within the same priority bucket).
+    const rows = await this.db.vodSource.findMany({
+      where: { vodId, collector: { enabled: true } },
+      orderBy: [{ priority: 'desc' }, { health: 'desc' }],
+      include: {
+        collector: { select: { name: true } },
+        _count: { select: { episodes: true } },
+      },
+    });
+    return rows.map((s) => ({
+      id: s.id,
+      collectorId: s.collectorId,
+      collectorName: s.collector.name,
+      qualityTag: s.qualityTag,
+      priority: s.priority,
+      health: s.health,
+      episodeCount: s._count.episodes,
+    }));
+  }
+
+  async episodesBySourceId(sourceId: string): Promise<VodEpisodeRecord[]> {
+    const rows = await this.db.vodEpisode.findMany({
+      where: { sourceId },
+      orderBy: { index: 'asc' },
+      select: {
+        id: true,
+        index: true,
+        title: true,
+        needParse: true,
+        duration: true,
+      },
+    });
+    return rows;
   }
 }
 

@@ -1,7 +1,7 @@
 ---
 name: project-anchor
 description: Nebula Cinema 项目北极星文档 — 长上下文中的不漂移锚点。每个环节完成后必须回写，关键节点强制重读。
-version: 0.6
+version: 0.7
 last_updated: 2026-05-27
 ---
 
@@ -88,7 +88,7 @@ Next.js 14 (App Router, RSC)
 
 > **此处随每次推进更新**
 
-- 阶段：**P1 + P2 + P3 + P4 + P5（含 P5.7 真实站接入）完成**（dywzhan.vercel.app + 数据层 + 共享契约层 + 采集子系统 + Auth/RBAC + 真实数据）
+- 阶段：**P1 + P2 + P3 + P4 + P5（含 P5.7）+ P6 完成**（dywzhan + 数据层 + 共享契约层 + 采集子系统 + Auth/RBAC + 真实数据 + 前台基础页面）
 - GitHub: https://github.com/wf00131/dywzhan
 - Vercel Production: https://dywzhan.vercel.app
 - DB: PostgreSQL 16 + 47 表 + Repository 抽象 + seed（5 角色 + 30 权限）+ **175 Vod / 5018 VodEpisode 真实数据**（全部 needParse=false 直链 m3u8）
@@ -97,8 +97,15 @@ Next.js 14 (App Router, RSC)
 - 真实站接入：红牛资源 hnm3u8 直链（id=hongniu-hnm3u8, weight=80, enabled=true）；1h + 24h INCREMENTAL 全部通过；fingerprint 去重已验证（10 attached）
 - Auth/RBAC：NextAuth.js v5 + PrismaAdapter + 自建 Magic Code 流（spec §7.1 原文）+ 5 个 auth 路由（/api/auth/[...nextauth] + /api/v1/auth/email/{request,verify} + /me + /signout）+ /login 页 + admin layout 守卫 + handleApi/requireAdmin/audit 服务端助手；P5 的 3 个 admin API 全部接入 RBAC + AuditLog
 - 测试：shared 87 + db 25 + adapters 44 = **156 单测全绿**
-- 已落定：10 项核心决策（D1-D10）+ 10 项采集决策（CO-1~CO-10）+ 完整设计规格书 + P1-P15 实施计划 + P1/P2/P3/P4/P5（含 P5.7）全部子任务
-- 下一步：P6（前台基础页面：首页 + 列表 + 详情）— 严格按 07-impl §P6 三个路由 + 80% 动画（星图轨道留 P9）
+- 已落定：10 项核心决策（D1-D10）+ 10 项采集决策（CO-1~CO-10）+ 完整设计规格书 + P1-P15 实施计划 + P1/P2/P3/P4/P5/P6 全部子任务
+- 前台壳：(site) 路由组 + SpaceBackground（三层星空，尊重 reduced-motion）+ AuroraNav（floating glass + 极光顶光 + scroll 渐显）+ Footer
+- UI 组件：packages/ui 5 件（GlassCard/GlowButton/RatingStar/FilterChip/SkeletonPoster）+ cn util；apps/web 6 件（MovieCard/MovieRail/HeroCarousel/BackdropHero/SourceTabs/ListFilters/Pagination）
+- 三个路由：/ 首页（HeroCarousel 6s 自动轮播 + 4 横向轨道：热映/热度榜 Top10/高分/动漫）/ /list/[type] SSG（6 类 movie/series/anime/variety/doc/short + 地区/年份/排序 chips + 分页）/ /vod/[slug] ISR（BackdropHero + 选源 Tabs + 集数网格 + Movie/TVSeries JSON-LD）
+- BFF 读 API：/api/v1/list / /api/v1/vod/[slug] / .../sources / .../episodes（4 个，全部 0 B 客户端 bundle）
+- Bundle：首页 113 kB / 列表 111 kB / 详情 111 kB（spec §3.5 红线 220 kB，富余近 50%）
+- 测试：shared 87 + db 25 + adapters 44 = **156 单测全绿**
+- 下一步：P7（播放器 + 解析池）/ P9（后台 8 模块 UI）/ P12（SEO sitemap）等并行
 - 待用户确认事项：
   - P4 整改记录：曾擅自走过"纯自建 session"路线（违反 spec §7.1 NextAuth.js + 防漂移规则），用户当场叫停，已回退并按 spec 原文接 NextAuth.js v5
   - 第二个红牛 URL（默认双线路 hnyun+hnm3u8 短路径版）暂未接入：episode URL 是 needParse=true 短路径，需要 P7 解析池才能播；保留为未来扩展点
+  - P6 范围决策：星图轨道（行星轨道布局分类星图）+ 视频预览（hover 卡片静默播放）+ 命令面板 ⌘K + 搜索页 + /play 都按用户指示推迟到 P7/P9

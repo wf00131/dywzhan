@@ -571,9 +571,9 @@ status: READY
 | P5 | scheduler cron | ✅ | claude | 2026-05-27 | 6 cron（1h/6h 增量 + 周全采 + 10min 健康 + 每日热度衰减 + 每日日志清理）+ 自动冷却（successRate<0.3） |
 | P5 | 后台采集面板 | ✅ | claude | 2026-05-27 | /admin/collect + 3 API + SSE 日志流；状态徽章 + 队列 stats + 一键触发；P4 接入后全部带 RBAC + AuditLog |
 | P5.7 | 接真实 V10 站 + 全采验证 | ✅ | claude | 2026-05-27 | 红牛资源 hnm3u8 直链 collector（id=hongniu-hnm3u8）已入库 + 1h INCREMENTAL 通过（10 vod / 168 ep / 0 fail）+ 24h INCREMENTAL 通过（170 fetched / 160 inserted / 10 attached fingerprint 去重 / 0 fail / 9 pages）；总计 175 Vod / 5018 episodes / 全部 needParse=false 直链 m3u8 |
-| P6 | layout + SpaceBackground | ⏳ | — | — | — |
-| P6 | 共享 UI 组件 | ⏳ | — | — | — |
-| P6 | 首页 / 列表 / 详情 | ⏳ | — | — | — |
+| P6 | layout + SpaceBackground | ✅ | claude | 2026-05-27 | (site) 路由组隔离前台/后台；三层星空（远静 CSS dots + 中动 canvas + 近粒子 cursor halo）尊重 prefers-reduced-motion + tab visibility 暂停；AuroraNav floating top-4 + 极光顶光 + scroll>24px backdrop 加深；Footer 简洁 |
+| P6 | 共享 UI 组件 | ✅ | claude | 2026-05-27 | packages/ui 5 件（GlassCard 增强带 variant/glow/interactive，GlowButton cva 4 变体，RatingStar 三色调，FilterChip pressed 态，SkeletonPoster aurora-flow shimmer）+ cn util（clsx+tailwind-merge）；apps/web 7 件（MovieCard with rank, MovieRail 滚动雪条+羽化遮罩+悬浮箭头, HeroCarousel 6s 自动+30s pause, BackdropHero, SourceTabs 健康度灯, ListFilters URL state, Pagination 5-window） |
+| P6 | 首页 / 列表 / 详情 | ✅ | claude | 2026-05-27 | / 首页 RSC + revalidate 600s（HeroCarousel 5 张 + 4 轨道：热映/热度榜 TOP10/高分/动漫专区）；/list/[type] SSG generateStaticParams ×6 + 地区/年份/排序 chip + 分页 24/页；/vod/[slug] ISR 3600s + BackdropHero + SourceTabs + EpisodeGrid + JSON-LD（Movie/TVSeries 自动）+ generateMetadata canonical/og；BFF /api/v1/{list,vod/[slug],vod/[slug]/sources,vod/[slug]/episodes} 4 个；Bundle 首页 113 kB / 列表 111 kB / 详情 111 kB（spec §3.5 红线 220 kB） |
 | P7 | 06-player-integration.md | ⏳ | — | — | — |
 | P7 | NebulaPlayer | ⏳ | — | — | — |
 | P7 | ParserPool | ⏳ | — | — | — |
