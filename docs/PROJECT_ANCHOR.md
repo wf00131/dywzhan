@@ -88,9 +88,10 @@ Next.js 14 (App Router, RSC)
 
 > **此处随每次推进更新**
 
-- 阶段：**P1 完成 + 已上线**（dywzhan.vercel.app）
+- 阶段：**P1 + P2 完成**（dywzhan.vercel.app + 数据层全部就绪）
 - GitHub: https://github.com/wf00131/dywzhan
 - Vercel Production: https://dywzhan.vercel.app
-- 已落定：10 项决策（D1-D10）+ 完整设计规格书 + P1-P15 实施计划 + P1 全部 11 子任务
-- 下一步：P2 数据层（写 04-data-model.md 完整版 → Prisma schema → Repository 抽象 → seed）
+- DB: PostgreSQL 16 + 47 表 + Repository 抽象 + seed + 25 单测全过
+- 已落定：10 项决策（D1-D10）+ 完整设计规格书 + P1-P15 实施计划 + P1 全部 11 子任务 + P2 全部 9 子任务
+- 下一步：进 P3（共享契约 packages/shared/contracts）或 P4（Auth + RBAC，依赖 P2 已完成）
 - 待用户确认事项：暂无

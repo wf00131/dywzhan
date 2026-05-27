@@ -556,10 +556,10 @@ status: READY
 | P1 | CF Worker 占位 | ✅ | claude | 2026-05-27 | wrangler.toml + placeholder index.js |
 | P1 | web hello world | ✅ | claude | 2026-05-27 | 太空主题 token + GlassCard 跨包链路验证 |
 | P1 | 验收：pnpm install / typecheck / build | ✅ | claude | 2026-05-27 | 10/10 包通过；web 路由 / 138B + 87.4kB First Load |
-| P2 | 04-data-model.md 完整版 | ⏳ | — | — | — |
-| P2 | Prisma schema 落地 | ⏳ | — | — | — |
-| P2 | Repository 层 | ⏳ | — | — | — |
-| P2 | seed 脚本 | ⏳ | — | — | — |
+| P2 | 04-data-model.md 完整版 | ✅ | claude | 2026-05-27 | 1808 行 / 16 章节，自审修复 Report 软外键，用户审阅通过 |
+| P2 | Prisma schema 落地 | ✅ | claude | 2026-05-27 | 30 model + 14 enum + 5 多对多隐式表，validate 通过 |
+| P2 | Repository 层 | ✅ | claude | 2026-05-27 | 5 个核心 Repository（Vod/User/Collector/Plan/Setting），接口 in shared，实现 in db |
+| P2 | seed 脚本 | ✅ | claude | 2026-05-27 | 幂等：27 perm + 5 role + 48 role-perm + 5 plan + 12 cat + 12 region + 6 ad-slot + 15 setting + 20 tag + 10 filter + admin user + 5 demo vods |
 | P3 | shared/contracts | ⏳ | — | — | — |
 | P3 | shared/errors / utils | ⏳ | — | — | — |
 | P4 | NextAuth + Magic Code | ⏳ | — | — | — |

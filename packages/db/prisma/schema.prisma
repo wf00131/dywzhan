@@ -1,0 +1,1102 @@
+// Nebula Cinema · Prisma schema
+//
+// Single source of truth for the data layer. Spec: docs/03-spec.md §2.2
+// Detailed model: docs/04-data-model.md (this file is the executable form).
+//
+// All identifiers use cuid() (sharding-ready, time-ordered, URL-safe).
+// All money fields use Decimal(10,2). Time is UTC in DB, localized at render.
+// Soft delete is limited to User / Vod / Comment / Danmaku.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// =============================================================
+//  ENUMS
+// =============================================================
+
+enum VodType {
+  MOVIE
+  SERIES
+  ANIME
+  VARIETY
+  DOC
+  SHORT
+}
+
+enum VodStatus {
+  ONGOING
+  FINISHED
+  UPCOMING
+}
+
+enum CreditRole {
+  ACTOR
+  DIRECTOR
+  WRITER
+  PRODUCER
+  COMPOSER
+  CINEMATOGRAPHER
+}
+
+enum CollectProtocol {
+  V10_JSON
+  V10_XML
+  CUSTOM
+}
+
+enum ProxyMode {
+  NONE
+  EDGE_WORKER
+}
+
+enum CollectType {
+  FULL
+  INCREMENTAL_HOUR
+  INCREMENTAL_CATEGORY
+  MANUAL
+}
+
+enum JobStatus {
+  PENDING
+  RUNNING
+  SUCCESS
+  FAILED
+  CANCELLED
+}
+
+enum LogLevel {
+  DEBUG
+  INFO
+  WARN
+  ERROR
+}
+
+enum SubStatus {
+  ACTIVE
+  EXPIRED
+  CANCELLED
+  PENDING
+}
+
+enum SubSource {
+  STRIPE
+  PAYPAL
+  REDEEM_CODE
+  GIFT
+  MANUAL
+}
+
+enum OrderStatus {
+  PENDING
+  PAID
+  CANCELLED
+  REFUNDED
+}
+
+enum PayChannel {
+  STRIPE
+  PAYPAL
+  REDEEM_CODE
+  MANUAL
+}
+
+enum PayStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDING
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  SUCCESS
+  FAILED
+}
+
+enum CodeStatus {
+  UNUSED
+  USED
+  EXPIRED
+  REVOKED
+}
+
+enum CommentStatus {
+  VISIBLE
+  HIDDEN
+  PENDING
+  DELETED
+}
+
+enum DanmakuMode {
+  SCROLL
+  TOP
+  BOTTOM
+}
+
+enum FilterScope {
+  COMMENT
+  DANMAKU
+  BOTH
+}
+
+enum FilterAction {
+  PENDING
+  HIDDEN
+  REPLACE
+  BAN
+}
+
+enum ReportTarget {
+  COMMENT
+  DANMAKU
+  USER
+}
+
+enum ReportReason {
+  SPAM
+  PORN
+  POLITICS
+  HARASSMENT
+  COPYRIGHT
+  OTHER
+}
+
+enum ReportStatus {
+  PENDING
+  RESOLVED
+  REJECTED
+}
+
+enum AdDevice {
+  ALL
+  DESKTOP
+  MOBILE
+  TABLET
+}
+
+enum AdType {
+  IMAGE
+  HTML
+  VIDEO
+  SCRIPT
+  ADSENSE
+}
+
+enum AdEvent {
+  VIEW
+  CLICK
+  SKIP
+  COMPLETE
+}
+
+enum FeedType {
+  NEW_PLAYLIST
+  PLAYLIST_UPDATE
+  NEW_COMMENT
+  NEW_RATING
+  ANNOUNCEMENT
+}
+
+// =============================================================
+//  1. CONTENT CORE  (Vod / VodSource / VodEpisode / Person / Credit / Still)
+// =============================================================
+
+model Vod {
+  id          String    @id @default(cuid())
+  slug        String    @unique
+  title       String
+  titleAlt    String?
+  year        Int?
+  region      String?
+  language    String?
+  duration    Int?
+  rating      Float?
+  ratingCount Int       @default(0)
+  type        VodType
+  status      VodStatus @default(FINISHED)
+  poster      String?
+  backdrop    String?
+  trailer     String?
+  intro       String?   @db.Text
+  director    String?
+  cast        String?   @db.Text
+  releaseDate DateTime?
+  fingerprint String    @unique
+  hot         Float     @default(0)
+  isPublished Boolean   @default(true)
+  deletedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  categories    VodCategory[]
+  tags          VodTag[]
+  sources       VodSource[]
+  credits       Credit[]
+  stills        Still[]
+  watchHistory  WatchHistory[]
+  favorites     Favorite[]
+  ratings       Rating[]
+  comments      Comment[]
+  danmakus      Danmaku[]
+  playlistItems PlaylistItem[]
+  seoOverride   SeoOverride?
+
+  @@index([type, isPublished, createdAt])
+  @@index([type, hot])
+  @@index([year])
+  @@index([region])
+  @@index([deletedAt])
+}
+
+model VodSource {
+  id          String    @id @default(cuid())
+  vodId       String
+  collectorId String
+  sourceCode  String
+  qualityTag  String?
+  priority    Int       @default(0)
+  health      Int       @default(100)
+  lastPlayAt  DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  vod       Vod          @relation(fields: [vodId], references: [id], onDelete: Cascade)
+  collector Collector    @relation(fields: [collectorId], references: [id])
+  episodes  VodEpisode[]
+
+  @@unique([collectorId, sourceCode])
+  @@index([vodId, priority])
+  @@index([health])
+}
+
+model VodEpisode {
+  id        String   @id @default(cuid())
+  sourceId  String
+  index     Int
+  title     String?
+  url       String
+  needParse Boolean  @default(false)
+  duration  Int?
+  createdAt DateTime @default(now())
+
+  source VodSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([sourceId, index])
+  @@index([sourceId, index])
+}
+
+model Person {
+  id        String    @id @default(cuid())
+  slug      String    @unique
+  name      String
+  aliases   String?
+  avatar    String?
+  bio       String?   @db.Text
+  birthday  DateTime?
+  region    String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  credits Credit[]
+
+  @@index([name])
+}
+
+model Credit {
+  id        String     @id @default(cuid())
+  vodId     String
+  personId  String
+  role      CreditRole
+  character String?
+  order     Int        @default(0)
+
+  vod    Vod    @relation(fields: [vodId], references: [id], onDelete: Cascade)
+  person Person @relation(fields: [personId], references: [id])
+
+  @@unique([vodId, personId, role])
+  @@index([vodId, role, order])
+  @@index([personId])
+}
+
+model Still {
+  id        String   @id @default(cuid())
+  vodId     String
+  url       String
+  caption   String?
+  width     Int?
+  height    Int?
+  blurHash  String?
+  order     Int      @default(0)
+  createdAt DateTime @default(now())
+
+  vod Vod @relation(fields: [vodId], references: [id], onDelete: Cascade)
+
+  @@index([vodId, order])
+}
+
+// =============================================================
+//  2. TAXONOMY  (Category / Tag / Region)
+// =============================================================
+
+model Category {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String
+  parentId  String?
+  type      VodType?
+  order     Int      @default(0)
+  icon      String?
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  parent   Category?     @relation("CategoryTree", fields: [parentId], references: [id])
+  children Category[]    @relation("CategoryTree")
+  vods     VodCategory[]
+  maps     CategoryMap[]
+
+  @@index([parentId, order])
+  @@index([type, enabled, order])
+}
+
+model VodCategory {
+  vodId      String
+  categoryId String
+
+  vod      Vod      @relation(fields: [vodId], references: [id], onDelete: Cascade)
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@id([vodId, categoryId])
+  @@index([categoryId])
+}
+
+model Tag {
+  id        String   @id @default(cuid())
+  slug      String   @unique
+  name      String   @unique
+  hot       Float    @default(0)
+  createdAt DateTime @default(now())
+
+  vods VodTag[]
+
+  @@index([hot])
+}
+
+model VodTag {
+  vodId String
+  tagId String
+
+  vod Vod @relation(fields: [vodId], references: [id], onDelete: Cascade)
+  tag Tag @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([vodId, tagId])
+  @@index([tagId])
+}
+
+model Region {
+  id      String  @id @default(cuid())
+  code    String  @unique
+  nameZh  String
+  nameEn  String
+  flag    String?
+  hot     Float   @default(0)
+  enabled Boolean @default(true)
+  order   Int     @default(0)
+
+  @@index([enabled, order])
+}
+
+// =============================================================
+//  3. COLLECT  (Collector / CollectJob / CollectLog / ParserEndpoint / CategoryMap)
+// =============================================================
+
+model Collector {
+  id          String          @id @default(cuid())
+  name        String
+  apiUrl      String
+  protocol    CollectProtocol @default(V10_JSON)
+  weight      Int             @default(50)
+  enabled     Boolean         @default(true)
+  schedule    String?
+  proxyMode   ProxyMode       @default(NONE)
+  referer     String?
+  userAgent   String?
+  rateLimit   Int             @default(5)
+  timeoutMs   Int             @default(10000)
+  successRate Float           @default(1.0)
+  totalCount  Int             @default(0)
+  lastRunAt   DateTime?
+  lastError   String?         @db.Text
+  cooledUntil DateTime?
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  jobs         CollectJob[]
+  sources      VodSource[]
+  categoryMaps CategoryMap[]
+
+  @@index([enabled, cooledUntil])
+}
+
+model CollectJob {
+  id          String      @id @default(cuid())
+  collectorId String
+  type        CollectType
+  status      JobStatus   @default(PENDING)
+  param       Json?
+  fetched     Int         @default(0)
+  inserted    Int         @default(0)
+  updated     Int         @default(0)
+  attached    Int         @default(0)
+  failed      Int         @default(0)
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  error       String?     @db.Text
+  checkpoint  Json?
+  createdAt   DateTime    @default(now())
+
+  collector Collector    @relation(fields: [collectorId], references: [id])
+  logs      CollectLog[]
+
+  @@index([collectorId, status, createdAt])
+  @@index([status, createdAt])
+}
+
+model CollectLog {
+  id        String   @id @default(cuid())
+  jobId     String
+  level     LogLevel
+  message   String   @db.Text
+  detail    Json?
+  createdAt DateTime @default(now())
+
+  job CollectJob @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  @@index([jobId, createdAt])
+  @@index([level, createdAt])
+}
+
+model ParserEndpoint {
+  id          String    @id @default(cuid())
+  name        String
+  urlTemplate String
+  priority    Int       @default(0)
+  enabled     Boolean   @default(true)
+  successRate Float     @default(1.0)
+  avgLatency  Int       @default(0)
+  testUrl     String?
+  lastCheckAt DateTime?
+  lastError   String?   @db.Text
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([enabled, priority])
+}
+
+model CategoryMap {
+  id           String   @id @default(cuid())
+  collectorId  String
+  sourceTypeId String
+  sourceName   String
+  categoryId   String
+  createdAt    DateTime @default(now())
+
+  collector Collector @relation(fields: [collectorId], references: [id], onDelete: Cascade)
+  category  Category  @relation(fields: [categoryId], references: [id])
+
+  @@unique([collectorId, sourceTypeId])
+  @@index([categoryId])
+}
+
+// =============================================================
+//  4. AUTH & RBAC  (User / Account / Session / VerificationToken / Role / Permission)
+// =============================================================
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  emailVerified DateTime?
+  name          String?
+  avatar        String?
+  bio           String?   @db.Text
+  roleId        String    @default("user")
+  banned        Boolean   @default(false)
+  banReason     String?
+  lastLoginAt   DateTime?
+  lastLoginIp   String?
+  loginCount    Int       @default(0)
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  role          Role           @relation(fields: [roleId], references: [id])
+  accounts      Account[]
+  sessions      Session[]
+  subscriptions Subscription[]
+  orders        Order[]
+  redeemed      RedeemCode[]   @relation("UsedBy")
+  watchHistory  WatchHistory[]
+  favorites     Favorite[]
+  ratings       Rating[]
+  playlists     Playlist[]
+  comments      Comment[]
+  danmakus      Danmaku[]
+  reports       Report[]
+  followers     Follow[]       @relation("Follower")
+  following     Follow[]       @relation("Following")
+  feeds         Feed[]
+  auditLogs     AuditLog[]
+
+  @@index([roleId])
+  @@index([deletedAt])
+  @@index([createdAt])
+}
+
+model Account {
+  id                String   @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?  @db.Text
+  access_token      String?  @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?  @db.Text
+  session_state     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  ip           String?
+  userAgent    String?  @db.Text
+  deviceLabel  String?
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expires])
+  @@index([expires])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+  createdAt  DateTime @default(now())
+
+  @@unique([identifier, token])
+  @@index([expires])
+}
+
+model Role {
+  id          String   @id
+  name        String
+  description String?
+  isSystem    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  permissions RolePermission[]
+  users       User[]
+}
+
+model Permission {
+  id          String   @id
+  name        String
+  description String?
+  group       String
+  createdAt   DateTime @default(now())
+
+  roles RolePermission[]
+
+  @@index([group])
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+  createdAt    DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Cascade)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+}
+
+// =============================================================
+//  5. BILLING  (Plan / Subscription / Order / Payment / Refund / RedeemCode)
+// =============================================================
+
+model Plan {
+  id           String   @id @default(cuid())
+  code         String   @unique
+  name         String
+  description  String?
+  priceUSD     Decimal  @db.Decimal(10, 2)
+  priceCNY     Decimal? @db.Decimal(10, 2)
+  durationDays Int
+  features     Json
+  enabled      Boolean  @default(true)
+  isDefault    Boolean  @default(false)
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subscriptions Subscription[]
+  redeemCodes   RedeemCode[]
+  orders        Order[]
+
+  @@index([enabled, order])
+}
+
+model Subscription {
+  id           String    @id @default(cuid())
+  userId       String
+  planId       String
+  startsAt     DateTime
+  endsAt       DateTime?
+  status       SubStatus
+  source       SubSource
+  externalId   String?
+  autoRenew    Boolean   @default(false)
+  cancelledAt  DateTime?
+  cancelReason String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user   User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  plan   Plan    @relation(fields: [planId], references: [id])
+  orders Order[]
+
+  @@index([userId, status, endsAt])
+  @@index([endsAt])
+  @@index([status])
+}
+
+model Order {
+  id             String      @id @default(cuid())
+  userId         String
+  planId         String
+  subscriptionId String?
+  status         OrderStatus
+  channel        PayChannel
+  amountUSD      Decimal     @db.Decimal(10, 2)
+  amountCNY      Decimal?    @db.Decimal(10, 2)
+  currency       String      @default("USD")
+  description    String?
+  metadata       Json?
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+
+  user         User          @relation(fields: [userId], references: [id])
+  plan         Plan          @relation(fields: [planId], references: [id])
+  subscription Subscription? @relation(fields: [subscriptionId], references: [id])
+  payments     Payment[]
+  refunds      Refund[]
+
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+  @@index([channel, status])
+}
+
+model Payment {
+  id         String     @id @default(cuid())
+  orderId    String
+  externalId String
+  channel    PayChannel
+  amountUSD  Decimal    @db.Decimal(10, 2)
+  status     PayStatus
+  paidAt     DateTime?
+  raw        Json
+  createdAt  DateTime   @default(now())
+  updatedAt  DateTime   @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@unique([channel, externalId])
+  @@index([orderId])
+}
+
+model Refund {
+  id         String       @id @default(cuid())
+  orderId    String
+  amountUSD  Decimal      @db.Decimal(10, 2)
+  reason     String?
+  externalId String?
+  status     RefundStatus
+  refundedAt DateTime?
+  operatorId String?
+  raw        Json?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([status, createdAt])
+}
+
+model RedeemCode {
+  id           String     @id @default(cuid())
+  code         String     @unique
+  codeHash     String     @unique
+  planId       String
+  batchId      String
+  prefix       String
+  faceValue    String?
+  validityDays Int
+  status       CodeStatus @default(UNUSED)
+  usedById     String?
+  usedAt       DateTime?
+  expiresAt    DateTime?
+  generatedBy  String?
+  createdAt    DateTime   @default(now())
+
+  plan   Plan  @relation(fields: [planId], references: [id])
+  usedBy User? @relation("UsedBy", fields: [usedById], references: [id])
+
+  @@index([batchId])
+  @@index([status, expiresAt])
+  @@index([usedById])
+}
+
+// =============================================================
+//  6. WATCH BEHAVIOR  (WatchHistory / Favorite / Rating / Playlist / Follow)
+// =============================================================
+
+model WatchHistory {
+  id           String   @id @default(cuid())
+  userId       String
+  vodId        String
+  episodeIndex Int      @default(1)
+  sourceId     String?
+  position     Int      @default(0)
+  duration     Int      @default(0)
+  finished     Boolean  @default(false)
+  watchedAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vod  Vod  @relation(fields: [vodId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vodId])
+  @@index([userId, watchedAt])
+  @@index([vodId])
+}
+
+model Favorite {
+  userId    String
+  vodId     String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vod  Vod  @relation(fields: [vodId], references: [id], onDelete: Cascade)
+
+  @@id([userId, vodId])
+  @@index([userId, createdAt])
+  @@index([vodId])
+}
+
+model Rating {
+  id        String   @id @default(cuid())
+  userId    String
+  vodId     String
+  score     Int
+  comment   String?  @db.Text
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vod  Vod  @relation(fields: [vodId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, vodId])
+  @@index([vodId, score])
+}
+
+model Playlist {
+  id          String   @id @default(cuid())
+  userId      String
+  slug        String   @unique
+  title       String
+  cover       String?
+  description String?  @db.Text
+  isPublic    Boolean  @default(true)
+  hot         Float    @default(0)
+  itemCount   Int      @default(0)
+  followers   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user  User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  items PlaylistItem[]
+
+  @@index([userId, isPublic])
+  @@index([isPublic, hot])
+  @@index([slug])
+}
+
+model PlaylistItem {
+  id         String   @id @default(cuid())
+  playlistId String
+  vodId      String
+  order      Int      @default(0)
+  note       String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  playlist Playlist @relation(fields: [playlistId], references: [id], onDelete: Cascade)
+  vod      Vod      @relation(fields: [vodId], references: [id], onDelete: Cascade)
+
+  @@unique([playlistId, vodId])
+  @@index([playlistId, order])
+}
+
+model Follow {
+  followerId  String
+  followingId String
+  createdAt   DateTime @default(now())
+
+  follower  User @relation("Follower", fields: [followerId], references: [id], onDelete: Cascade)
+  following User @relation("Following", fields: [followingId], references: [id], onDelete: Cascade)
+
+  @@id([followerId, followingId])
+  @@index([followingId])
+}
+
+// =============================================================
+//  7. COMMUNITY  (Comment / Danmaku / DanmakuFilter / Report)
+// =============================================================
+
+model Comment {
+  id           String        @id @default(cuid())
+  userId       String
+  vodId        String
+  parentId     String?
+  rootId       String?
+  content      String        @db.Text
+  rating       Int?
+  likeCount    Int           @default(0)
+  replyCount   Int           @default(0)
+  status       CommentStatus @default(VISIBLE)
+  ip           String?
+  userAgent    String?       @db.Text
+  hiddenBy     String?
+  hiddenAt     DateTime?
+  hiddenReason String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vod     Vod       @relation(fields: [vodId], references: [id], onDelete: Cascade)
+  parent  Comment?  @relation("CommentReplies", fields: [parentId], references: [id])
+  replies Comment[] @relation("CommentReplies")
+
+  @@index([vodId, status, createdAt])
+  @@index([userId, createdAt])
+  @@index([parentId])
+  @@index([rootId, createdAt])
+}
+
+model Danmaku {
+  id           String        @id @default(cuid())
+  userId       String?
+  vodId        String
+  episodeIndex Int           @default(1)
+  time         Float
+  text         String
+  color        String        @default("#FFFFFF")
+  mode         DanmakuMode   @default(SCROLL)
+  fontSize     Int           @default(14)
+  status       CommentStatus @default(VISIBLE)
+  ip           String?
+  createdAt    DateTime      @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+  vod  Vod   @relation(fields: [vodId], references: [id], onDelete: Cascade)
+
+  @@index([vodId, episodeIndex, time])
+  @@index([userId, createdAt])
+  @@index([status, createdAt])
+}
+
+model DanmakuFilter {
+  id          String       @id @default(cuid())
+  pattern     String
+  isRegex     Boolean      @default(false)
+  scope       FilterScope  @default(BOTH)
+  action      FilterAction @default(PENDING)
+  enabled     Boolean      @default(true)
+  hitCount    Int          @default(0)
+  description String?
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([enabled, scope])
+}
+
+model Report {
+  id         String       @id @default(cuid())
+  reporterId String
+  targetType ReportTarget
+  targetId   String
+  reason     ReportReason
+  detail     String?      @db.Text
+  status     ReportStatus @default(PENDING)
+  handlerId  String?
+  handledAt  DateTime?
+  resolution String?
+  createdAt  DateTime     @default(now())
+
+  reporter User @relation(fields: [reporterId], references: [id])
+
+  @@index([status, createdAt])
+  @@index([targetType, targetId])
+  @@index([reporterId])
+}
+
+// =============================================================
+//  8. OPS  (Ad / Setting / FriendLink / SeoOverride / Feed / AuditLog)
+// =============================================================
+
+model AdSlot {
+  id          String   @id
+  name        String
+  description String?
+  device      AdDevice @default(ALL)
+  dimensions  String?
+  enabled     Boolean  @default(true)
+  vipExempt   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  creatives AdCreative[]
+}
+
+model AdCreative {
+  id          String    @id @default(cuid())
+  slotId      String
+  type        AdType
+  content     String    @db.Text
+  link        String?
+  altText     String?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  weight      Int       @default(1)
+  enabled     Boolean   @default(true)
+  vipMinLevel String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  slot        AdSlot         @relation(fields: [slotId], references: [id], onDelete: Cascade)
+  impressions AdImpression[]
+
+  @@index([slotId, enabled, startsAt, endsAt])
+}
+
+model AdImpression {
+  id         String   @id @default(cuid())
+  creativeId String
+  userId     String?
+  vodId      String?
+  event      AdEvent
+  ip         String?
+  userAgent  String?  @db.Text
+  createdAt  DateTime @default(now())
+
+  creative AdCreative @relation(fields: [creativeId], references: [id], onDelete: Cascade)
+
+  @@index([creativeId, event, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Setting {
+  key         String   @id
+  value       Json
+  category    String
+  description String?
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+}
+
+model FriendLink {
+  id        String   @id @default(cuid())
+  name      String
+  url       String
+  logo      String?
+  category  String?
+  order     Int      @default(0)
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  @@index([enabled, order])
+}
+
+model SeoOverride {
+  id           String   @id @default(cuid())
+  vodId        String   @unique
+  title        String?
+  description  String?  @db.Text
+  keywords     String?
+  ogImage      String?
+  noindex      Boolean  @default(false)
+  customJsonLd Json?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  vod Vod @relation(fields: [vodId], references: [id], onDelete: Cascade)
+}
+
+model Feed {
+  id        String    @id @default(cuid())
+  userId    String
+  actorId   String
+  type      FeedType
+  refType   String
+  refId     String
+  payload   Json?
+  readAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+  @@index([refType, refId])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  actorId   String?
+  action    String
+  target    String?
+  detail    Json?
+  ip        String?
+  userAgent String?  @db.Text
+  createdAt DateTime @default(now())
+
+  actor User? @relation(fields: [actorId], references: [id])
+
+  @@index([actorId, createdAt])
+  @@index([action, createdAt])
+  @@index([target])
+}

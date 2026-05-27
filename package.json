@@ -19,7 +19,12 @@
     "format:check": "prettier --check \"**/*.{ts,tsx,js,jsx,json,md,yml,yaml}\"",
     "infra:up": "docker compose -f infra/docker-compose.yml up -d",
     "infra:down": "docker compose -f infra/docker-compose.yml down",
-    "infra:logs": "docker compose -f infra/docker-compose.yml logs -f"
+    "infra:logs": "docker compose -f infra/docker-compose.yml logs -f",
+    "db:generate": "pnpm --filter @nebula/db db:generate",
+    "db:migrate": "pnpm --filter @nebula/db db:migrate",
+    "db:reset": "pnpm --filter @nebula/db db:reset",
+    "db:studio": "pnpm --filter @nebula/db db:studio",
+    "db:seed": "pnpm --filter @nebula/db db:seed"
   },
   "devDependencies": {
     "@types/node": "^20.12.7",

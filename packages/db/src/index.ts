@@ -1,8 +1,17 @@
 /**
- * Nebula Cinema · DB package barrel.
+ * Nebula Cinema · @nebula/db barrel.
  *
- * Real Prisma client + Repository implementations land in P2
- * (see docs/07-implementation-plan.md §2 P2).
+ * Re-exports:
+ *  - The Prisma singleton (`prisma`)
+ *  - All Prisma-generated types (Vod, User, Plan, ... + enums)
+ *  - All Repository implementations
+ *
+ * IMPORTANT: Application code should depend on Repository abstractions
+ * (defined in @nebula/shared/contracts/repository), not on `prisma` directly.
+ * Direct `prisma` access is reserved for Repository implementations and
+ * transaction blocks that span multiple aggregates.
  */
-
-export const DB_PLACEHOLDER = true as const;
+export { prisma } from './client.js';
+export type { PrismaClient } from './client.js';
+export * from '@prisma/client';
+export * from './repository/index.js';

@@ -1,9 +1,7 @@
 /**
- * Nebula Cinema · API contracts.
+ * Contracts barrel — public API of @nebula/shared/contracts.
  *
- * Each endpoint defined in docs/03-spec.md §9.1 gets a Zod schema file here.
- * Real contracts land in P3.
+ * Currently re-exports the Repository contract family. Add API endpoint
+ * contracts (request/response Zod schemas) here when P3 lands.
  */
-
-// Placeholder export so the barrel compiles. Replace in P3.
-export const CONTRACTS_PLACEHOLDER = true as const;
+export * from './repository/index.js';
